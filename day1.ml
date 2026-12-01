@@ -30,7 +30,9 @@ module Mset : sig
 
   val empty : 'a multiset
   val insert : ('a -> 'a -> int) -> 'a -> 'a multiset -> 'a multiset
-  val to_list : 'a multiset -> 'a elem list
+
+  val take_top :
+    ('a elem -> 'a elem -> int) -> int -> 'a multiset -> 'a elem list
 end = struct
   type 'a elem = 'a * int
   type 'a multiset = 'a elem list
@@ -44,23 +46,19 @@ end = struct
         set
     else (elem, 1) :: set
 
-  let to_list set = set
+  let take_top cmp n set = List.take n (List.sort cmp set)
 end
 
 let parse_input input =
   List.fold_left (fun acc x -> Mset.insert Int.compare x acc) Mset.empty input
 
-let sorted_list cmp mset =
-  mset |> Mset.to_list
-  |> List.sort (fun x y -> match (x, y) with (_, a), (_, b) -> cmp a b)
+let take_top_three cmp mset = Mset.take_top cmp 3 mset
 
-let multiply_top_three list =
-  List.take 3 list
-  |> List.map (function x, _ -> x)
-  |> List.fold_left (fun x y -> x * y) 1
+let multiply_elems list =
+  list |> List.map (function x, _ -> x) |> List.fold_left (fun x y -> x * y) 1
 
 let print_answer input cmp =
-  input |> parse_input |> sorted_list cmp |> multiply_top_three
+  input |> parse_input |> take_top_three cmp |> multiply_elems
   |> Printf.printf "%d\n"
 
 (* Part A / Part B *)
@@ -68,8 +66,8 @@ let print_answer input cmp =
 let () =
   let cmp =
     match !part with
-    | "A" -> fun a b -> b - a
-    | "B" -> fun a b -> a - b
+    | "A" -> fun (_, a) (_, b) -> b - a
+    | "B" -> fun (_, a) (_, b) -> a - b
     | _ -> failwith "unknown part argument"
   in
   print_answer input cmp
