@@ -1,6 +1,6 @@
 (* Command Argument Parsing *)
 
-let usage_msg = "day1 -part {A | B} -file <filename>"
+let usage_msg = "day3 -part {A | B} -file <filename>"
 let part = ref ""
 let file = ref ""
 let anon_fun _ = ()
